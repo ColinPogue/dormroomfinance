@@ -1,0 +1,42 @@
+{{- if lt hugo.Version "0.146.0" }}
+{{- errorf "=> hugo v0.146.0 or greater is required for hugo-PaperMod to build " }}
+{{- end -}}
+
+<!DOCTYPE html>
+{{- $theme := site.Params.defaultTheme | default "auto" }}
+{{- if eq $theme "dark" }}
+<html lang="{{ site.Language }}" dir="{{ .Language.LanguageDirection | default "auto" }}" data-theme="dark">
+{{- else if eq $theme "light" }}
+<html lang="{{ site.Language }}" dir="{{ .Language.LanguageDirection | default "auto" }}" data-theme="light">
+{{- else }}
+<html lang="{{ site.Language }}" dir="{{ .Language.LanguageDirection | default "auto" }}" data-theme="auto">
+{{- end }}
+
+<head>
+    {{- $head := partial "head.html" . -}}
+    {{- if or (eq .Kind "term") (eq .Kind "section") -}}
+        {{- $pager := partial "list-pager.html" . -}}
+        {{- if gt $pager.PageNumber 1 -}}
+            {{/* PaperMod uses the first page URL for canonical and hreflang. */}}
+            {{- $head = replace $head (printf `href="%s"` .Permalink) (printf `href="%s"` ($pager.URL | absURL)) -}}
+            {{- $head = replace $head "</title>" (printf " · Page %d</title>" $pager.PageNumber) -}}
+        {{- else if eq .Section "posts" -}}
+            {{- partial "legacy-pagination.html" $pager -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $head | safeHTML -}}
+</head>
+
+{{- if (or (ne .Kind `page` ) (eq .Layout `archives`) (eq .Layout `search`)) }}
+<body class="list" id="top">
+{{- else }}
+<body id="top">
+{{- end }}
+    {{ partialCached "header.html" . .Page -}}
+    <main class="main">
+        {{- block "main" . }}{{ end }}
+    </main>
+    {{ partialCached "footer.html" . .Layout .Kind (.Param "hideFooter") (.Param "ShowCodeCopyButtons") -}}
+</body>
+
+</html>

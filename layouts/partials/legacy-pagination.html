@@ -1,0 +1,9 @@
+{{/* The pre-redesign homepage listed the same ten posts per page as /posts/.
+     GitHub Pages supports HTML redirects. Emit one for each old listing. */}}
+{{- range .Pagers -}}
+  {{- $target := .URL | absURL -}}
+  {{- if eq .PageNumber 1 }}{{ $target = site.Home.Permalink }}{{ end -}}
+  {{- $html := printf `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Article archive</title><link rel="canonical" href="%[1]s"><meta http-equiv="refresh" content="0; url=%[1]s"></head><body><a href="%[1]s">Continue to the archive</a></body></html>` $target -}}
+  {{- $redirect := resources.FromString (printf "page/%d/index.html" .PageNumber) $html -}}
+  {{- $redirect.Publish -}}
+{{- end -}}

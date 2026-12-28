@@ -1,2 +1,2 @@
 {{ define "main" }}<header id="main-content" class="page-header"><p class="eyebrow">THE DORM ROOM FINANCE LIBRARY</p>{{ partial "breadcrumbs.html" . }}<h1>{{ .Title }}</h1>{{ with .Description }}<p>{{ . }}</p>{{ end }}</header>{{ with .Content }}<div class="post-content">{{ . }}</div>{{ end }}
-{{ $pages := .RegularPages }}{{ if eq .Section "posts" }}{{ $pages = where site.RegularPages "Type" "posts" }}{{ end }}{{ $pager := .Paginate $pages }}<div class="article-grid">{{ range $pager.Pages }}{{ partial "article-card.html" . }}{{ end }}</div>{{ partial "pager.html" $pager }}{{ end }}
+{{ $pager := partial "list-pager.html" . }}<div class="article-grid">{{ range $pager.Pages }}{{ partial "article-card.html" . }}{{ end }}</div>{{ partial "pager.html" $pager }}{{ end }}

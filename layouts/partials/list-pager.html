@@ -1,0 +1,6 @@
+{{/* Both the document head and the cards must paginate the same collection. */}}
+{{- $pages := .RegularPages -}}
+{{- if eq .Section "posts" -}}
+    {{- $pages = where site.RegularPages "Type" "posts" -}}
+{{- end -}}
+{{- return (.Paginate $pages) -}}

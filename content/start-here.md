@@ -10,6 +10,7 @@ Start with your actual take-home income, then account for rent, food, transport,
 
 - [Build a student budget](/tools/student-budget/)
 - [Budget on a tight income](/posts/how-to-budget-in-college-on-a-tight-budget/)
+- [Compare grocery stores for a shared apartment](/posts/best-grocery-stores-for-college-students-on-a-budget/)
 - [Build an emergency fund](/posts/how-to-build-an-emergency-fund-in-your-20s/)
 
 ## 2. Understand credit before applying
