@@ -8,7 +8,7 @@ KEYWORDS_FILE=str(ROOT/'automation/keywords.json')
 PROGRESS_FILE=str(ROOT/'automation/progress.json')
 
 
-def pick_next_keyword():
+def pick_next_keyword(exclude=(),persist=True):
     from article_writer import slugify
     keywords=json.loads(Path(KEYWORDS_FILE).read_text())['keywords']
     progress=json.loads(Path(PROGRESS_FILE).read_text())
@@ -29,8 +29,13 @@ Existing topics: '''+json.dumps([x['keyword'] for x in keywords])
             slug=slugify(item['keyword'])
             if not slug or slug in known:continue
             known.add(slug);keywords.append(item);remaining.append(item)
-        if remaining:
+        if remaining and persist:
             tmp=Path(KEYWORDS_FILE+'.tmp');tmp.write_text(json.dumps({'keywords':keywords},indent=2)+'\n');os.replace(str(tmp),KEYWORDS_FILE)
+    remaining=[item for item in remaining if item['keyword'] not in exclude]
+    if len(exclude)>=2:
+        # Keep the last attempt useful even if live search is unavailable.
+        from auto_research import specific_sources
+        remaining=[item for item in remaining if specific_sources(item['keyword'])] or remaining
     return (random.choice(remaining) if remaining else None),progress
 
 

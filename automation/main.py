@@ -26,6 +26,7 @@ def already_ran_today():
 
 
 def main(dry_run=False):
+    from auto_research import failure_label
     from article_writer import write_article
     from keyword_picker import pick_next_keyword,mark_keyword_complete,PROGRESS_FILE
     from auto_publisher import publish_article
@@ -42,18 +43,18 @@ def main(dry_run=False):
     else:
         pending=None;failures=[];tried=set()
         for attempt in range(3):
-            entry,_=pick_next_keyword()
-            if entry is None:raise RuntimeError('Automatic topic expansion returned no new topic')
-            if entry['keyword'] in tried:continue
+            entry,_=pick_next_keyword(exclude=tried,persist=not dry_run)
+            if entry is None:break
             tried.add(entry['keyword'])
             try:
-                content,slug,keyword,category=write_article(entry)
+                content,slug,keyword,category=write_article(entry,include_image=not dry_run)
                 pending={'entry':entry,'content':content,'slug':slug,'created_on':date.today().isoformat()}
                 break
             except Exception as error:
-                failures.append(type(error).__name__)
-                print('Automated research/content check failed; trying another topic ('+type(error).__name__+').')
-        if pending is None:raise RuntimeError('No article passed automated checks: '+', '.join(failures))
+                label=failure_label(error)
+                failures.append(label)
+                print(f"{date.today().isoformat()} attempt {attempt+1}: {entry['keyword']!r} failed ({label}).", flush=True)
+        if pending is None:raise RuntimeError('No article passed automated checks: '+(', '.join(failures) or 'no eligible topics'))
         if dry_run:
             folder=ROOT/'exports/automatic-validation';folder.mkdir(parents=True,exist_ok=True)
             (folder/(pending['slug']+'.md')).write_text(pending['content'])
